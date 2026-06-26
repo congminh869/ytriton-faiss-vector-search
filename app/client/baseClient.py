@@ -67,7 +67,7 @@ class BaseTritonClient:
             "Broken pipe",
         ]
 
-        self.client = None
+        self.client = None # type: ignore
         self.create_client()
 
     @property
@@ -83,7 +83,7 @@ class BaseTritonClient:
         Client được reuse và chỉ recreate khi lỗi retryable.
         """
         logger.info(f"Creating ModelClient url={self.url} model={self.model_name}")
-        self.client = ModelClient(
+        self.client:ModelClient = ModelClient(
             self.url,
             self.model_name,
             inference_timeout_s=self.inference_timeout_s,

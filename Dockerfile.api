@@ -14,8 +14,18 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt /workspace/requirements.txt
-RUN pip install --upgrade pip && pip install -r /workspace/requirements.txt
-
+RUN pip install --upgrade pip 
+RUN pip install fastapi==0.111.0
+RUN pip install uvicorn[standard]==0.30.1
+RUN pip install nvidia-pytriton==0.7.0
+# RUN pip install tritonclient[grpc]==2.45.0
+# RUN pip install sentence-transformers==3.0.1
+RUN pip install pandas==2.2.2
+RUN pip install numpy==1.26.4
+RUN pip install pydantic==2.7.4
+RUN pip install requests==2.32.3
+RUN pip install loguru==0.7.2
+RUN pip install tqdm==4.66.4
 COPY . /workspace
 
 CMD ["uvicorn", "app.api.main:app", "--host", "0.0.0.0", "--port", "8080", "--workers", "1"]

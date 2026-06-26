@@ -13,7 +13,10 @@ Có thể override bằng biến môi trường giống server/API:
 - DATA2_CSV_PATH
 - VECTOR_MODELS_JSON
 """
-
+from pathlib import Path
+import sys
+ROOT_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT_DIR))
 from app.common.config import EMBEDDING_BATCH_SIZE, EMBEDDING_MODEL_NAME, parse_vector_models
 from scripts.build_faiss_index import build_faiss_index
 
