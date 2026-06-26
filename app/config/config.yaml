@@ -1,0 +1,48 @@
+# Config mặc định cho project PyTriton + FAISS vector search.
+# Khi chạy Docker/Swarm/K8s, có thể override bằng biến môi trường mà không cần sửa code.
+
+server:
+  triton_host: triton-server
+  triton_grpc_port: 8001
+  triton_http_port: 8000
+  triton_metrics_port: 8002
+  default_feature_name: data1
+
+fastapi:
+  host: 0.0.0.0
+  port: 8080
+  workers: 1
+  gpu_call_concurrency: 4
+  inference_timeout_s: 30
+  init_timeout_s: 60
+
+embedding:
+  # Có thể thay bằng path local của bạn, ví dụ /workspace/models/eb
+  model_name: sentence-transformers/all-MiniLM-L6-v2
+  batch_size: 64
+
+faiss:
+  use_gpu: true
+  gpu_id: 0
+  index_root: workspace/models/faiss
+
+# Mỗi key trong vector_models là feature endpoint.
+# Ví dụ: /search/data1 gọi model_name faiss_data1.
+vector_models:
+  data1:
+    enable: true
+    model_name: faiss_data1
+    csv_path: workspace/data/demo_data1.csv
+    index_path: workspace/models/faiss/data1.index
+    lookup_path: workspace/models/faiss/data1_lookup.csv
+    text_col: data1
+    order_col: order_no
+
+  data2:
+    enable: true
+    model_name: faiss_data2
+    csv_path: workspace/data/demo_data2.csv
+    index_path: workspace/models/faiss/data2.index
+    lookup_path: workspace/models/faiss/data2_lookup.csv
+    text_col: data1
+    order_col: order_no

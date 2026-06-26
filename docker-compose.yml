@@ -1,0 +1,62 @@
+services:
+  triton-server:
+    build:
+      context: .
+      dockerfile: Dockerfile.server
+    image: pytriton-faiss-vector-server:latest
+    container_name: pytriton-faiss-server
+    env_file:
+      - .env
+    environment:
+      CONFIG_PATH: /workspace/app/config/config.yaml
+    command: python -m app.server.TritonServer
+    ports:
+      - "8001:8001"   # gRPC Triton
+      - "8008:8000"   # HTTP Triton health
+      - "8002:8002"   # metrics
+    volumes:
+      - ./:/workspace
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    gpus: all
+    shm_size: "2gb"
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    image: pytriton-faiss-vector-api:latest
+    container_name: pytriton-faiss-api
+    env_file:
+      - .env
+    environment:
+      CONFIG_PATH: /workspace/app/config/config.yaml
+      TRITON_HOST: triton-server
+    command: uvicorn app.api.main:app --host 0.0.0.0 --port 8080 --workers 1
+    ports:
+      - "8000:8080"
+    volumes:
+      - ./:/workspace
+    depends_on:
+      - triton-server
+    shm_size: "1gb"
+
+  index-builder:
+    build:
+      context: .
+      dockerfile: Dockerfile.server
+    image: pytriton-faiss-vector-server:latest
+    env_file:
+      - .env
+    environment:
+      CONFIG_PATH: /workspace/app/config/config.yaml
+    volumes:
+      - ./:/workspace
+    profiles:
+      - tools
+    command: python scripts/build_all_indexes.py

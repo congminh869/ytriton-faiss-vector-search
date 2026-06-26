@@ -1,0 +1,12 @@
+__pycache__
+*.log
+*.zip
+# *.jpg
+libffi*
+
+*.pdf
+
+img_server/
+model_service/
+
+.vscode
