@@ -17,10 +17,10 @@ def post_json(path: str, payload: dict) -> None:
     resp = requests.post(url, json=payload, timeout=30)
     t_2 = time.time()-t_1
     print("status:", resp.status_code, t_2)
-    try:
-        print(json.dumps(resp.json(), ensure_ascii=False, indent=2)[:2000])
-    except Exception:
-        print(resp.text[:2000])
+    # try:
+    #     print(json.dumps(resp.json(), ensure_ascii=False, indent=2)[:2000])
+    # except Exception:
+    #     print(resp.text[:2000])
 
 
 def main() -> None:
