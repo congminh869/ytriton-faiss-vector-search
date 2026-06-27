@@ -54,7 +54,14 @@ def build_faiss_index(
     """
     print(f"Loading CSV: {csv_path}")
     df = pd.read_csv(csv_path)
-
+    df = df.rename(columns={
+        order_col: "order_no"
+    })
+    df = df.rename(columns={
+        text_col: "data1"
+    })
+    order_col= "order_no"
+    text_col= "data1"
     if text_col not in df.columns:
         raise ValueError(f"CSV missing text column: {text_col}")
 
@@ -103,11 +110,11 @@ def build_faiss_index(
 def parse_args() -> argparse.Namespace:
     """Parse CLI arguments."""
     parser = argparse.ArgumentParser()
-    parser.add_argument("--csv-path", default="workspace/data/demo_data2.csv")
-    parser.add_argument("--index-path", default="workspace/models/faiss/data2.index")
-    parser.add_argument("--lookup-path", default="workspace/models/faiss/data2_lookup.csv")
-    parser.add_argument("--text-col", default="data1")
-    parser.add_argument("--order-col", default="order_no")
+    parser.add_argument("--csv-path", default="workspace/data/ngu-thi-vao.xxx_user_data_KY_data1.csv")
+    parser.add_argument("--index-path", default="workspace/models/faiss/xxx_user_data_KY.index")
+    parser.add_argument("--lookup-path", default="workspace/models/faiss/xxx_user_data_KY.csv")
+    parser.add_argument("--text-col", default="cls_ocr.user_eb.data1")
+    parser.add_argument("--order-col", default="cls_ocr.user_transition.order_no")
     parser.add_argument("--embedding-model-name", default=os.environ.get("EMBEDDING_MODEL_NAME", EMBEDDING_MODEL_NAME))
     parser.add_argument("--batch-size", type=int, default=64)
     return parser.parse_args()

@@ -1,0 +1,89 @@
+services:
+  triton-server:
+    image: cw-aiharbor-aws.pzvtudj.com/classify_ocr/faiss-vector-server:server.0.0.1
+    tty: true
+    stop_grace_period: 10s
+    shm_size: 9gb
+    volumes:
+        - type: tmpfs
+          target: /dev/shm
+          tmpfs:
+            size: 2200000000
+    environment:
+      CONFIG_PATH: /workspace/app/config/config.yaml
+      FAISS_USE_GPU: 'true' 
+      FAISS_GPU_ID: 0
+      EMBEDDING_MODEL_NAME: sentence-transformers/all-MiniLM-L6-v2
+      TRITON_GRPC_PORT: 8001
+      TRITON_HTTP_PORT: 8000
+      TRITON_METRICS_PORT: 8002
+    deploy:
+     replicas: 1
+    #  placement:
+    #   #  max_replicas_per_node: 1
+    #    constraints:
+    #     # - node.labels.gpu == true
+    #     - node.hostname == zy-tw-zf-prod-cw-ai-gpu05
+    #     # - node.hostname != zy-tw-zf-prod-cw-ai-gpu04
+     restart_policy:
+       max_attempts: 0
+       condition: any
+       delay: 5s
+       window: 5s
+     update_config:
+       parallelism: 3
+       delay: 30s
+       order: stop-first
+     resources:
+       limits:
+          memory: 60G
+          cpus: '10'
+       reservations:
+         memory: 10G
+         cpus: '0.5'
+         generic_resources:
+           - discrete_resource_spec:
+               kind: 'NVIDIA-GPU'
+               value: 1
+    networks:
+     - ai_model_overlay_network
+
+  api:
+    image: cw-aiharbor-aws.pzvtudj.com/classify_ocr/faiss-vector-api:api.0.0.1
+    environment:
+      CONFIG_PATH: /workspace/app/config/config.yaml
+      TRITON_HOST: triton-server
+      TRITON_GRPC_PORT: 8001
+      TRITON_HTTP_PORT: 8000
+      DEFAULT_FEATURE_NAME: data1
+      GPU_CALL_CONCURRENCY: 4
+      INFERENCE_TIMEOUT_S: 30
+      INIT_TIMEOUT_S: 60
+    ports:
+      - "8000:8080"
+    depends_on:
+      - triton-server
+    deploy:
+     replicas: 1
+    #  placement:
+    #    # max_replicas_per_node: 1
+    #    constraints:
+    #     - node.hostname != zy-tw-zf-prod-cw-ai-gpu04 #zy-tw-zf-prod-cw-ai-apps01
+    #     - node.labels.gpu == true
+     restart_policy:
+        condition: on-failure
+        delay: 60s
+        max_attempts: 3
+        window: 60s
+     update_config:
+       parallelism: 3
+       delay: 30s
+       order: start-first # start-first = start container mới → rồi mới stop container cũ
+       failure_action: rollback
+       monitor: 60s
+    networks:
+     - ai_model_overlay_network
+
+networks:
+  ai_model_overlay_network:
+    external: true
