@@ -47,6 +47,14 @@ def main() -> None:
                 "include_text": True,
             },
         )
+        post_json(
+            "/search/xxx_user_data_KY",
+            {
+                "data1": "243060,0,0.0,0.0,3000.0,0,0,0,12773,-1508971622,0.0,1,VIP6,h5,4002,919,true,0.0,0,1000,-93429772,0,0,1,1,0,false,-1439,0,-17321,1,0,0,0,-361,1,0,0,1,1813.135,check_bank,100,1,0,1081,0,1,",
+                "top_k": 5,
+                "include_text": True,
+            },
+        )
         # time.sleep(0.004)
 
 
