@@ -115,6 +115,7 @@ async def search_by_feature(feature_name: str, req: SearchRequest) -> dict:
         Request body chứa data1/top_k/include_text.
     """
     mapping = feature_model_map()
+    logger.info(f"mapping : {mapping}")
     if feature_name not in mapping:
         raise HTTPException(
             status_code=404,
