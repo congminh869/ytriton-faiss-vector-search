@@ -62,6 +62,7 @@ def build_faiss_index(
     })
     order_col= "order_no"
     text_col= "data1"
+    df["label"] = 1
     if text_col not in df.columns:
         raise ValueError(f"CSV missing text column: {text_col}")
 

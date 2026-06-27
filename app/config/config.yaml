@@ -46,3 +46,12 @@ vector_models:
     lookup_path: workspace/models/faiss/data2_lookup.csv
     text_col: data1
     order_col: order_no
+
+  xxx_user_data_KY:
+    enable: true
+    model_name: faiss_data_xxx_user_data_KY
+    csv_path: workspace/data/demo_data_xxx_user_data_KY.csv
+    index_path: workspace/models/faiss/xxx_user_data_KY.index
+    lookup_path: workspace/models/faiss/xxx_user_data_KY.csv
+    text_col: data1
+    order_col: order_no
