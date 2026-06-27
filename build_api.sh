@@ -19,17 +19,17 @@ git tag -a "${TAG}" -m "${TAG}" || true
 git push origin "${TAG}" || true
 # git push origin master
 
-# Không hardcode password trong repo. Truyền qua env:
-# export HARBOR_USER='cw-ai-prod'
-# export HARBOR_PASSWORD='your-password'
-if [ -n "${HARBOR_USER:-}" ] && [ -n "${HARBOR_PASSWORD:-}" ]; then
-  echo "${HARBOR_PASSWORD}" | docker login "https://${REGISTRY}" -u "${HARBOR_USER}" --password-stdin
-else
-  echo "Skip docker login: HARBOR_USER/HARBOR_PASSWORD not set"
-fi
+# # Không hardcode password trong repo. Truyền qua env:
+# # export HARBOR_USER='cw-ai-prod'
+# # export HARBOR_PASSWORD='your-password'
+# if [ -n "${HARBOR_USER:-}" ] && [ -n "${HARBOR_PASSWORD:-}" ]; then
+#   echo "${HARBOR_PASSWORD}" | docker login "https://${REGISTRY}" -u "${HARBOR_USER}" --password-stdin
+# else
+#   echo "Skip docker login: HARBOR_USER/HARBOR_PASSWORD not set"
+# fi
 
 docker build -f Dockerfile.api -t "${LOCAL_IMAGE}" .
 docker tag "${LOCAL_IMAGE}" "${REMOTE_IMAGE}"
 docker push "${REMOTE_IMAGE}"
 
-echo "Pushed API image: ${REMOTE_IMAGE}"
+# echo "Pushed API image: ${REMOTE_IMAGE}"
