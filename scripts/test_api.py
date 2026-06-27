@@ -13,8 +13,10 @@ def post_json(path: str, payload: dict) -> None:
     """Gửi POST request và in response."""
     url = BASE_URL + path
     # print(f"POST {url}")
+    t_1 = time.time()
     resp = requests.post(url, json=payload, timeout=30)
-    print("status:", resp.status_code)
+    t_2 = time.time()-t_1
+    print("status:", resp.status_code, t_2)
     try:
         print(json.dumps(resp.json(), ensure_ascii=False, indent=2)[:2000])
     except Exception:
@@ -55,8 +57,8 @@ def main() -> None:
                 "include_text": False,
             },
         )
-        time.sleep(10)
-        break
+        # time.sleep(10)
+        # break
 
 
 if __name__ == "__main__":
