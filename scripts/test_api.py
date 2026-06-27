@@ -12,13 +12,13 @@ BASE_URL = "http://localhost:8000"
 def post_json(path: str, payload: dict) -> None:
     """Gửi POST request và in response."""
     url = BASE_URL + path
-    print(f"POST {url}")
+    # print(f"POST {url}")
     resp = requests.post(url, json=payload, timeout=30)
     print("status:", resp.status_code)
-    try:
-        print(json.dumps(resp.json(), ensure_ascii=False, indent=2)[:2000])
-    except Exception:
-        print(resp.text[:2000])
+    # try:
+    #     print(json.dumps(resp.json(), ensure_ascii=False, indent=2)[:2000])
+    # except Exception:
+    #     print(resp.text[:2000])
 
 
 def main() -> None:
@@ -29,24 +29,25 @@ def main() -> None:
         print(requests.get(BASE_URL + "/health", timeout=5).json())
     except Exception as exc:
         print("Health failed:", exc)
+    while True:
+        post_json(
+            "/search/data1",
+            {
+                "data1": "bank=A,amount=9000000,is_valid_font=0,crypto_address_count=3,total_bet_amount=100000",
+                "top_k": 5,
+                "include_text": True,
+            },
+        )
 
-    post_json(
-        "/search/data1",
-        {
-            "data1": "bank=A,amount=9000000,is_valid_font=0,crypto_address_count=3,total_bet_amount=100000",
-            "top_k": 5,
-            "include_text": True,
-        },
-    )
-
-    post_json(
-        "/search/data2",
-        {
-            "data1": "device=ios,ip_risk=high,withdraw_count_1h=5,amount_ratio=4.2",
-            "top_k": 5,
-            "include_text": True,
-        },
-    )
+        post_json(
+            "/search/data2",
+            {
+                "data1": "device=ios,ip_risk=high,withdraw_count_1h=5,amount_ratio=4.2",
+                "top_k": 5,
+                "include_text": True,
+            },
+        )
+        # time.sleep(0.004)
 
 
 if __name__ == "__main__":

@@ -5,21 +5,19 @@ WORKDIR /workspace
 ENV PYTHONUNBUFFERED=1 \
     TOKENIZERS_PARALLELISM=false \
     PIP_NO_CACHE_DIR=1 \
-    CONFIG_PATH=/workspace/app/config/config.yaml
+    CONFIG_PATH=/workspace/app/config/config.yaml \
+    LD_LIBRARY_PATH=/opt/conda/lib:/usr/local/cuda/lib64 \
+    PYTHONPATH=/workspace
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    curl \
-    git \
-    build-essential \
+    curl git build-essential \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt /workspace/requirements.txt
-RUN pip install --upgrade pip 
-RUN pip install --upgrade pip 
+RUN pip install --upgrade pip
+
 RUN pip install fastapi==0.111.0
 RUN pip install uvicorn[standard]==0.30.1
 RUN pip install nvidia-pytriton==0.7.0
-# RUN pip install tritonclient[grpc]==2.45.0
 RUN pip install sentence-transformers==3.0.1
 RUN pip install pandas==2.2.2
 RUN pip install numpy==1.26.4
@@ -27,13 +25,19 @@ RUN pip install pydantic==2.7.4
 RUN pip install requests==2.32.3
 RUN pip install loguru==0.7.2
 RUN pip install tqdm==4.66.4
-RUN pip install faiss-gpu-cu12 faiss-cpu faiss-gpu || true
+
+# Không dùng FAISS từ pip vì dễ conflict CUDA/cuBLAS/Numpy
+RUN pip uninstall -y faiss-gpu-cu12 faiss-cpu faiss-gpu || true
+
+# Update libstdc++ để PyTriton/Triton không lỗi GLIBCXX_3.4.30
 RUN conda install -y -c conda-forge "libstdcxx-ng>=12" "libgcc-ng>=12"
+
+# Cài FAISS GPU bằng conda
 RUN conda install -y -c pytorch -c nvidia faiss-gpu=1.8.0
-RUN pip install --no-cache-dir "numpy==1.26.4"
-RUN pip install --no-cache-dir "faiss-cpu==1.8.0.post1"
-ENV LD_LIBRARY_PATH="/opt/conda/lib:/usr/local/cuda/lib64:${LD_LIBRARY_PATH}"
-ENV PYTHONPATH="/workspace"
+
+# Ép lại numpy < 2 để tránh lỗi FAISS compiled with NumPy 1.x
+RUN pip install --force-reinstall --no-cache-dir "numpy==1.26.4"
+
 COPY . /workspace
 
 CMD ["python", "-m", "app.server.TritonServer"]
