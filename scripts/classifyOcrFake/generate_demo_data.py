@@ -28,7 +28,7 @@ myclient = pymongo.MongoClient(uri)
 
 colection = myclient['ai-team']['orders-v2']
 requestedAt= {"$gt":'2026-02-01 00:00:00', "$lte":'2026-06-20 23:59:59'}
-limitt=10
+limitt=9999999
 logger.info(f"-------------------------aiAuditReason-------------------------")
 documents = colection.aggregate([
                     {
