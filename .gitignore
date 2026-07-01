@@ -10,3 +10,4 @@ img_server/
 model_service/
 
 .vscode
+*.csv
