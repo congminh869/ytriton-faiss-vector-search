@@ -218,6 +218,7 @@ def generate_csv(path: Path, order_no, status_order=None) -> None:
             rows.append({'order_no': doc['order_no'], 'data1': ",".join(map(str, data.values()))})
             data['order_no']=doc['order_no']
             data['status_order']=status_order
+            data['data1']= ",".join(map(str, data.values()))
             colection2.insert_many([data])
         except:
             var = traceback.format_exc()
